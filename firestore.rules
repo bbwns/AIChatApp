@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 본인 uid만 자신의 데이터에 접근 가능
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // rooms: 소유자만 읽기/쓰기
+    match /rooms/{roomId} {
+      allow read, write: if isOwner(resource.data.uid);
+
+      // messages: 소유자만 읽기/쓰기
+      match /messages/{messageId} {
+        allow read, write: if isOwner(resource.data.uid);
+      }
+    }
+  }
+}
