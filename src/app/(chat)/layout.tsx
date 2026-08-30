@@ -6,8 +6,25 @@ import { Sidebar } from "@/components/Sidebar";
 import { GoogleAuthButton } from "@/components/GoogleAuthButton";
 
 export default function ChatLayout({ children }: { children: React.ReactNode }) {
-  const { user, loading } = useAuth();
+  const { user, loading, configError } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  // Firebase 설정 누락: 안내 화면
+  if (configError) {
+    return (
+      <div className="flex h-screen flex-col items-center justify-center bg-zinc-50 px-4">
+        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-100 text-amber-600">
+          <WarnIcon />
+        </div>
+        <h1 className="mb-2 text-xl font-bold text-zinc-900">Firebase 설정 필요</h1>
+        <p className="max-w-md text-center text-sm text-zinc-600">{configError}</p>
+        <p className="mt-4 max-w-md text-center text-xs text-zinc-400">
+          Firebase 콘솔에서 프로젝트를 만들고, <code className="rounded bg-zinc-100 px-1">.env.local</code>에
+          값을 입력한 뒤 서버를 재시작하세요.
+        </p>
+      </div>
+    );
+  }
 
   // 인증 상태 확인 중: 로딩 스피너
   if (loading) {
@@ -61,6 +78,14 @@ function ChatIcon() {
   return (
     <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
       <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function WarnIcon() {
+  return (
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
